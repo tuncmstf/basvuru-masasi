@@ -1,0 +1,83 @@
+# ÖRNEK PROFİL (uydurma bir kişi). Kendi profilini veri/profil.yaml olarak kaydet.
+# veri/ klasörü git'e gitmez, kişisel bilgilerin bu bilgisayarda kalır.
+#
+# Kurallar:
+# - Her CV maddesinin tekil bir id'si olur. Claude maddeleri yeniden yazmaz, yalnız seçer.
+# - Metinler iki dillidir: en ve tr. Tek dil yazarsan iki CV'de de o kullanılır.
+# - Sayılar ve sonuçlar gerçek olmalı. CV'ye buradakinden fazlası girmez.
+
+kisi:
+  ad: Deniz Yılmaz
+  unvan: {en: Junior Data Analyst, tr: Junior Veri Analisti}
+  eposta: deniz.yilmaz@example.com
+  telefon: "+90 555 000 00 00"
+  konum: {en: "Ankara, Türkiye", tr: Ankara}
+  linkedin: linkedin.com/in/ornek-deniz
+  github: github.com/ornek-deniz
+  web: ""
+  fotograf: ""          # ör. foto.jpg (profil dosyasının yanında)
+  askerlik: ""          # Türkçe CV'de gösterilir, ör. "Tamamlandı"
+  ehliyet: ""           # ör. "B sınıfı"
+  maas_beklentisi: ""   # yalnız rakam, ör. "45000". Formdaki maaş kutusuna yazılır, CV'de görünmez
+  maas_notu: ""         # sorulursa ne demek, ör. {en: "net per month", tr: "aylık net"}
+  ofis_sehirleri: []    # ofisten çalışabileceğin şehirler, ör. [Ankara]
+
+hedef_roller:
+  - Junior Data Analyst
+  - Business Intelligence Analyst
+
+# İsteğe bağlı: Claude'un CV hazırlarken uyacağı tercihlerin. Yeni bilgi eklemez, yalnız seçimi ve sırayı etkiler.
+# cv_tercihleri:
+#   - Raporlama ilanlarında SQL projesini her zaman koy.
+
+ozet:
+  en: Data analyst with a statistics degree who builds dashboards and automates reports with SQL and Python.
+  tr: SQL ve Python ile pano kuran ve raporları otomatikleştiren, istatistik mezunu veri analisti.
+
+deneyim:
+  - id: ornek-perakende
+    sirket: Örnek Perakende A.Ş.
+    unvan: {en: Data Analyst Intern, tr: Veri Analisti Stajyeri}
+    konum: {en: Ankara, tr: Ankara}
+    tarih: {en: "Jun 2025 - Dec 2025", tr: "Haziran 2025 - Aralık 2025"}
+    maddeler:
+      - id: op-pano
+        en: Built a weekly sales dashboard in Power BI used by 12 store managers.
+        tr: 12 mağaza müdürünün kullandığı haftalık satış panosunu Power BI ile kurdu.
+      - id: op-rapor
+        en: Automated a monthly stock report with Python, cutting preparation time from two days to two hours.
+        tr: Aylık stok raporunu Python ile otomatikleştirdi, hazırlık süresi iki günden iki saate indi.
+
+projeler:
+  - id: ornek-proje
+    ad: Kira Endeksi Analizi
+    baglanti: ""
+    rozet: {en: "Personal project, 2025", tr: "Kişisel proje, 2025"}
+    teknoloji: Python, pandas, Streamlit
+    en: Analysed public rent data for three cities and published an interactive Streamlit app.
+    tr: Üç şehrin açık kira verisini analiz etti ve etkileşimli bir Streamlit uygulaması yayınladı.
+
+egitim:
+  - id: ornek-lisans
+    derece: {en: "BSc, Statistics", tr: "Lisans, İstatistik"}
+    okul: {en: Example University, tr: Örnek Üniversitesi}
+    konum: {en: Ankara, tr: Ankara}
+    tarih: "2021 - 2025"
+
+sertifikalar:
+  - id: ornek-sql
+    ad: {en: SQL for Data Analysis, tr: Veri Analizi için SQL}
+    kurum: Örnek Akademi
+    tarih: {en: "2025", tr: "2025"}
+
+beceriler:
+  - id: veri
+    baslik: {en: Data, tr: Veri}
+    ogeler: {en: "SQL, Python (pandas), Power BI, Excel", tr: "SQL, Python (pandas), Power BI, Excel"}
+
+diller: {en: "Turkish (native), English (B2)", tr: "Türkçe (ana dil), İngilizce (B2)"}
+
+gonulluluk:
+  - id: ornek-gonullu
+    en: Volunteer tutor for high school mathematics (2023 - 2024).
+    tr: Lise matematiği için gönüllü eğitmen (2023 - 2024).
