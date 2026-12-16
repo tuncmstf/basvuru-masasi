@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="{{ dil }}">
+<head>
+<meta charset="utf-8">
+<title>{{ ad }}</title>
+<style>
+  @page { size: A4; margin: 22mm 22mm 20mm 22mm; }
+  html { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0, "dlig" 0; }
+  body { font-family: Calibri, Carlito, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-height: 1.45; color: #1d1d1f; margin: 0; }
+  h1 { font-size: 18pt; margin: 0; color: #17324f; }
+  .iletisim { color: #4a4a4f; font-size: 9.6pt; margin-top: 2pt; }
+  .iletisim span + span::before { content: "  |  "; white-space: pre; color: #9a9aa0; }
+  .ust { border-bottom: 0.8pt solid #c9d3de; padding-bottom: 8pt; margin-bottom: 16pt; }
+  .tarih { color: #4a4a4f; margin-bottom: 12pt; }
+  p { margin: 0 0 9pt; white-space: pre-line; }
+</style>
+</head>
+<body>
+<div class="ust">
+  <h1>{{ ad }}</h1>
+  <div class="iletisim">{% for x in iletisim %}<span>{{ x }}</span>{% endfor %}</div>
+</div>
+<div class="tarih">{{ tarih }}{% if sirket %}<br>{{ sirket }}{% endif %}</div>
+{% for p in paragraflar %}<p>{{ p }}</p>{% endfor %}
+</body>
+</html>
