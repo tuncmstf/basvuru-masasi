@@ -1,0 +1,123 @@
+{% extends "taban.html" %}
+{% set aktif = 'liste' %}
+{% block baslik %}Başvurularım, Başvuru Masası{% endblock %}
+{% block icerik %}
+<div class="sayfa-bas">
+  <div>
+    <h1>Başvurularım</h1>
+    <p class="soluk">Hangi ilana hangi CV'yi gönderdiğin ve ne yazdığın burada durur.</p>
+  </div>
+  <p class="baglanti-satiri">{{ baglanti }}</p>
+</div>
+
+{% if toplam == 0 %}
+<section class="kart bos-durum">
+  <h2>Henüz hiç ilan eklemedin</h2>
+  <ol class="adimlar">
+    <li><strong>İlanı bul.</strong> LinkedIn, Kariyer.net ya da şirketin sitesinde beğendiğin ilanın yazısını kopyala.</li>
+    <li><strong>Buraya yapıştır.</strong> "Yeni ilan ekle" düğmesine bas, yazıyı yapıştır.</li>
+    <li><strong>Hazırlansın.</strong> Claude ilanı inceler, profilindeki bilgilerle bu ilana özel CV ve ön yazı hazırlar.</li>
+    <li><strong>Başvurunu sen yap.</strong> Sonra "Başvurdum, kaydet" de. Gönderdiğin CV ve yazı burada saklanır.</li>
+  </ol>
+  <a class="dugme birincil buyuk" href="/yeni">Yeni ilan ekle</a>
+</section>
+{% else %}
+
+<div class="posta-serit">
+  {% if posta_bagli %}
+    <span>Mail kontrolü açık. {% if posta_son %}Son kontrol: {{ posta_son|tarih_saat }}.{% else %}Henüz kontrol edilmedi.{% endif %}
+      Masa açıkken yarım saatte bir kendisi bakar.</span>
+    <form method="post" action="/posta/kontrol"><input type="hidden" name="geri" value="/">
+      <button class="dugme kucuk" type="submit">Maili şimdi kontrol et</button></form>
+  {% elif posta_yontem == 'gmail' %}
+    <span>Mail, Gmail bağlantısıyla Claude üzerinden kontrol ediliyor. Son kontrol: {{ posta_son|tarih_saat }}.
+      Yeniden baktırmak için Claude'a "mailleri kontrol et" yaz.</span>
+    <a class="dugme kucuk" href="/posta">Ayrıntı</a>
+  {% else %}
+    <span>Mail bağlı değil. Bağlarsan şirketlerden gelen cevaplar buraya kendiliğinden düşer.</span>
+    <a class="dugme kucuk" href="/posta">Maili bağla</a>
+  {% endif %}
+</div>
+
+{% if takip_sayisi %}
+<div class="uyari-kutu mavi">
+  <strong>{{ takip_sayisi }} başvurundan {{ takip_gun }} günü geçtiği halde cevap gelmedi.</strong>
+  Kısa bir takip mesajı atmak işe yarayabilir. Bu başvurular listede "gündür cevap yok" yazısıyla görünüyor.
+</div>
+{% endif %}
+
+<div class="suzgec-satiri">
+  <nav class="suzgecler" aria-label="Duruma göre süz">
+    {% for kod, yazi, _ in suzgecler %}
+      {% if kod == 'hepsi' or sayilar[kod] %}
+      <a href="/?suzgec={{ kod }}{% if ara %}&ara={{ ara|urlencode }}{% endif %}" class="suzgec {% if suzgec == kod %}secili{% endif %}">
+        {{ yazi }} <span class="sayi">{{ sayilar[kod] }}</span>
+      </a>
+      {% endif %}
+    {% endfor %}
+  </nav>
+  <form class="arama" method="get" action="/">
+    <input type="hidden" name="suzgec" value="{{ suzgec }}">
+    <label class="gizli" for="ara">Şirket ya da pozisyon ara</label>
+    <input id="ara" name="ara" type="search" value="{{ ara }}" placeholder="Şirket ya da pozisyon ara">
+    <button class="dugme" type="submit">Ara</button>
+  </form>
+</div>
+
+{% if basvurular %}
+<div class="kart tablo-kart">
+<table class="liste-tablosu">
+  <thead>
+    <tr>
+      <th>İlan</th>
+      <th>Durum</th>
+      <th>Uyum</th>
+      <th>Gönderilen CV</th>
+      <th>Başvuru tarihi</th>
+      <th><span class="gizli">Aç</span></th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for k in basvurular %}
+    {% set d = DURUMLAR[k.durum] %}
+    <tr class="tiklanir" data-href="/basvuru/{{ k.id }}">
+      <td>
+        <a class="ilan-adi" href="/basvuru/{{ k.id }}">{{ k.pozisyon or "Pozisyon okunuyor" }}</a>
+        <div class="soluk">{{ k.sirket or "Şirket okunuyor" }}{% if k.kaynak %}, {{ k.kaynak }}{% endif %}</div>
+      </td>
+      <td>
+        <span class="durum {{ d[1] }}"><i></i>{{ d[0] }}</span>
+        {% set sp = son_postalar.get(k.id) %}
+        {% if sp %}<div class="son-mail">Son mail: {{ POSTA_TURLERI[sp.tur][0] }}, {{ sp.tarih|tarih }}</div>{% endif %}
+        {% if k.takip_gerek and not sp %}<div class="takip">{{ k.gun }} gündür cevap yok</div>{% endif %}
+        {% if k.durum == 'hazirlaniyor' and k.is_adimi %}<div class="soluk kucuk">{{ k.is_adimi }}</div>{% endif %}
+      </td>
+      <td>
+        {% if k.puan is not none %}
+          <strong>{{ k.puan|puan }}</strong><span class="soluk"> / 5</span>
+          <div class="soluk kucuk">{{ KARAR_YAZILARI.get(k.karar, "") }}</div>
+        {% else %}<span class="soluk">Henüz yok</span>{% endif %}
+      </td>
+      <td>
+        {% if k.gonderilen_surum %}
+          Sürüm {{ k.gonderilen_surum }}
+          <div class="soluk kucuk">{{ "Türkçe" if k.gonderilen_dil == "tr" else "İngilizce" }}, {{ "fotoğraflı" if k.gonderilen_foto else "fotoğrafsız" }}</div>
+        {% elif k.cv_sayisi %}
+          <span class="soluk">Henüz gönderilmedi</span>
+          <div class="soluk kucuk">{{ k.cv_sayisi }} sürüm hazır</div>
+        {% else %}<span class="soluk">CV yok</span>{% endif %}
+      </td>
+      <td>{% if k.basvuru_tarihi %}{{ k.basvuru_tarihi|tarih }}{% else %}<span class="soluk">Başvurulmadı</span>{% endif %}</td>
+      <td class="sag"><a class="dugme kucuk" href="/basvuru/{{ k.id }}">Aç</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<section class="kart bos-durum kucuk-bos">
+  <p>Bu süzgeçte başvuru yok. <a href="/">Hepsini göster</a></p>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "taban.html" %}
+{% set aktif = 'profil' %}
+{% block baslik %}Profilim, Başvuru Masası{% endblock %}
+{% block icerik %}
+<div class="sayfa-bas">
+  <div>
+    <h1>Profilim</h1>
+    <p class="soluk">CV'ler yalnız buradaki bilgilerden yapılır. Buraya yazmadığın hiçbir şey CV'ye giremez.</p>
+  </div>
+</div>
+
+{% if hata %}<div class="uyari-kutu kirmizi" role="alert">{{ hata }}</div>{% endif %}
+
+<div class="profil-duzen">
+  <form class="kart form" method="post" action="/profil">
+    <div class="alan">
+      <label for="metin">Profil bilgilerin</label>
+      <p class="yardim">
+        Her CV maddesinin kendine ait bir <code>id</code>'si var. Claude maddeleri yeniden yazmaz, yalnız seçer ve sıralar.
+        Metinleri iki dilde yazabilirsin: <code>en:</code> İngilizce, <code>tr:</code> Türkçe.
+        Sayılar ve sonuçlar gerçek olmalı.
+      </p>
+      <textarea id="metin" name="metin" class="kod" rows="34" spellcheck="false">{{ metin }}</textarea>
+    </div>
+    <div class="form-alt">
+      <button class="dugme birincil buyuk" type="submit">Profili kaydet</button>
+      <p class="yardim">Kaydetmeden önce kontrol edilir. Eski hali <code>veri/yedek</code> klasörüne saklanır.</p>
+    </div>
+  </form>
+
+  <aside class="kart">
+    <h2>Fotoğraf</h2>
+    {% if foto_var %}
+      <img class="profil-foto" src="/profil/foto" alt="CV fotoğrafın">
+    {% else %}
+      <p class="soluk">Fotoğraf yok. Türkçe CV'lerde fotoğraf beklenir, yüklemek istersen aşağıdan seç.</p>
+    {% endif %}
+    <form method="post" action="/profil/foto" enctype="multipart/form-data" class="foto-formu">
+      <label for="dosya">JPG ya da PNG seç</label>
+      <input id="dosya" name="dosya" type="file" accept=".jpg,.jpeg,.png" required>
+      <button class="dugme" type="submit">Fotoğrafı yükle</button>
+    </form>
+    <p class="yardim">Profilde <code>fotograf: foto.jpg</code> satırı olmalı.</p>
+
+    <h2>Kişisel bilgiler nerede kalır</h2>
+    <p class="yardim">Profil, fotoğraf, başvurular ve CV'ler bu bilgisayardaki <code>veri</code> klasöründe durur. Yalnız ilanı incelerken profil ve ilan metni Claude'a gönderilir.</p>
+  </aside>
+</div>
+{% endblock %}

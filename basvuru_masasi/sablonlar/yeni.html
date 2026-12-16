@@ -1,0 +1,71 @@
+{% extends "taban.html" %}
+{% set aktif = 'yeni' %}
+{% block baslik %}Yeni ilan ekle, Başvuru Masası{% endblock %}
+{% block icerik %}
+<div class="sayfa-bas">
+  <div>
+    <h1>Yeni ilan ekle</h1>
+    <p class="soluk">İlanı yapıştır, gerisini hazırlayalım. Başvuruyu yine sen gönderirsin.</p>
+  </div>
+  <p class="baglanti-satiri">{{ baglanti }}</p>
+</div>
+
+{% if hata %}<div class="uyari-kutu kirmizi" role="alert">{{ hata }}</div>{% endif %}
+
+<form class="kart form" method="post" action="/yeni" data-gonderince-kilitle>
+  <div class="alan">
+    <label for="ilan_metni">İlanın metni</label>
+    <p class="yardim">İlan sayfasındaki yazının tamamını kopyalayıp buraya yapıştır. Görev tanımı ve aranan nitelikler içinde olsun.</p>
+    <textarea id="ilan_metni" name="ilan_metni" rows="16" required minlength="200">{{ f.ilan_metni or "" }}</textarea>
+  </div>
+
+  <div class="iki-sutun">
+    <div class="alan">
+      <label for="ilan_url">İlanın bağlantısı <span class="soluk">(isteğe bağlı)</span></label>
+      <input id="ilan_url" name="ilan_url" type="url" value="{{ f.ilan_url or "" }}" placeholder="https://">
+    </div>
+    <div class="alan">
+      <label for="kaynak">İlanı nerede buldun</label>
+      <select id="kaynak" name="kaynak">
+        <option value="">Seçmek istemiyorum</option>
+        {% for x in kaynaklar %}<option {% if f.kaynak == x %}selected{% endif %}>{{ x }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="alan">
+      <label for="sirket">Şirket <span class="soluk">(boş bırakırsan ilandan okunur)</span></label>
+      <input id="sirket" name="sirket" value="{{ f.sirket or "" }}">
+    </div>
+    <div class="alan">
+      <label for="pozisyon">Pozisyon <span class="soluk">(boş bırakırsan ilandan okunur)</span></label>
+      <input id="pozisyon" name="pozisyon" value="{{ f.pozisyon or "" }}">
+    </div>
+  </div>
+
+  <div class="iki-sutun">
+    <fieldset class="alan secenekler">
+      <legend>CV hangi dilde olsun</legend>
+      {% set dil = f.cv_dili or cv_dili_ayari or "otomatik" %}
+      {% if cv_dili_ayari == "en" %}
+      <input type="hidden" name="cv_dili" value="en">
+      <p class="yardim">CV her zaman İngilizce hazırlanır (.env içinde BASVURU_CV_DILI=en).</p>
+      {% else %}
+      <label><input type="radio" name="cv_dili" value="otomatik" {% if dil == "otomatik" %}checked{% endif %}> İlan hangi dildeyse o dilde</label>
+      <label><input type="radio" name="cv_dili" value="tr" {% if dil == "tr" %}checked{% endif %}> Türkçe</label>
+      <label><input type="radio" name="cv_dili" value="en" {% if dil == "en" %}checked{% endif %}> İngilizce</label>
+      {% endif %}
+    </fieldset>
+    <fieldset class="alan secenekler">
+      <legend>CV'de fotoğraf olsun mu</legend>
+      {% set foto = f.fotograf or "otomatik" %}
+      <label><input type="radio" name="fotograf" value="otomatik" {% if foto == "otomatik" %}checked{% endif %}> Türkçe CV'de olsun, İngilizcede olmasın</label>
+      <label><input type="radio" name="fotograf" value="evet" {% if foto == "evet" %}checked{% endif %}> Fotoğraflı</label>
+      <label><input type="radio" name="fotograf" value="hayir" {% if foto == "hayir" %}checked{% endif %}> Fotoğrafsız</label>
+    </fieldset>
+  </div>
+
+  <div class="form-alt">
+    <button class="dugme birincil buyuk" type="submit" data-bekleme-yazisi="Gönderiliyor">Hazırla</button>
+    <p class="yardim">Hazırlık 1 ile 3 dakika sürer. Bu sırada başka işine bakabilirsin, iş arka planda devam eder.</p>
+  </div>
+</form>
+{% endblock %}

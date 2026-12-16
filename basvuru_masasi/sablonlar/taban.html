@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block baslik %}Başvuru Masası{% endblock %}</title>
+<link rel="stylesheet" href="/statik/stil.css?v={{ surum }}">
+</head>
+<body>
+<header class="ust-serit">
+  <div class="kap ust-ic">
+    <a class="marka" href="/">Başvuru Masası</a>
+    <nav class="ana-menu">
+      <a href="/" {% if aktif == 'liste' %}aria-current="page"{% endif %}>Başvurularım</a>
+      <a href="/profil" {% if aktif == 'profil' %}aria-current="page"{% endif %}>Profilim</a>
+      <a href="/posta" {% if aktif == 'posta' %}aria-current="page"{% endif %}>Mail</a>
+      <a href="/eklenti" {% if aktif == 'eklenti' %}aria-current="page"{% endif %}>Chrome eklentisi</a>
+      <a class="dugme birincil" href="/yeni">Yeni ilan ekle</a>
+    </nav>
+  </div>
+</header>
+
+<main class="kap">
+  {% if ornek_profil %}
+  <div class="uyari-kutu sari">
+    <strong>Şu an örnek profil kullanılıyor.</strong>
+    CV'ler uydurma bir kişiyle hazırlanır. <a href="/profil">Profilim</a> sayfasından kendi bilgilerini girip kaydet.
+  </div>
+  {% endif %}
+  {% if mesaj %}<div class="uyari-kutu yesil" role="status">{{ mesaj }}</div>{% endif %}
+  {% block icerik %}{% endblock %}
+</main>
+
+<footer class="kap alt-bilgi">
+  Başvuru Masası {{ surum }}. Yalnız bu bilgisayarda çalışır, hiçbir başvuruyu senin yerine göndermez.
+</footer>
+<script src="/statik/uygulama.js?v={{ surum }}"></script>
+</body>
+</html>

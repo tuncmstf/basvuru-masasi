@@ -1,0 +1,436 @@
+{% extends "taban.html" %}
+{% set aktif = 'detay' %}
+{% set d = DURUMLAR[k.durum] %}
+{% set basvuruldu = k.basvuru_tarihi is not none %}
+{% block baslik %}{{ k.pozisyon or "Başvuru" }}, {{ k.sirket }}{% endblock %}
+{% block icerik %}
+<p class="geri"><a href="/">Tüm başvurular</a></p>
+
+<div class="sayfa-bas detay-bas">
+  <div>
+    <h1>{{ k.pozisyon or "Pozisyon okunuyor" }}</h1>
+    <p class="ilan-ust">
+      <strong>{{ k.sirket or "Şirket okunuyor" }}</strong>
+      {% if k.konum %}<span>{{ k.konum }}</span>{% endif %}
+      {% if k.kaynak %}<span>{{ k.kaynak }}</span>{% endif %}
+      {% if k.ilan_url %}<span><a href="{{ k.ilan_url }}" target="_blank" rel="noopener noreferrer">İlanı aç</a></span>{% endif %}
+    </p>
+  </div>
+  <div class="ozet-kutular">
+    <div class="ozet-kutu">
+      <span class="etiket">Durum</span>
+      <span class="durum {{ d[1] }}"><i></i>{{ d[0] }}</span>
+    </div>
+    {% if k.puan is not none %}
+    <div class="ozet-kutu">
+      <span class="etiket">Uyum</span>
+      <span><strong class="buyuk-sayi">{{ k.puan|puan }}</strong> / 5, {{ KARAR_YAZILARI.get(k.karar, "") }}</span>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if k.durum == 'hazirlaniyor' %}
+<section class="kart hazirlik" data-durum-izle="{{ k.id }}">
+  <h2>Hazırlanıyor</h2>
+  <div class="ilerleme"><span></span></div>
+  <p id="is-adimi">{{ k.is_adimi or "Sıraya alındı" }}</p>
+  <p class="yardim">Bu sayfa iş bitince kendiliğinden yenilenir. Kapatırsan da iş devam eder.</p>
+</section>
+{% elif k.durum == 'hata' %}
+<section class="kart hata-kart">
+  <h2>Hazırlanamadı</h2>
+  <p>{{ k.hata }}</p>
+  <form method="post" action="/basvuru/{{ k.id }}/yeniden-hazirla" data-gonderince-kilitle>
+    <button class="dugme birincil" type="submit">Yeniden hazırla</button>
+  </form>
+</section>
+{% endif %}
+
+{% if takip_gerek %}
+<div class="uyari-kutu mavi">
+  <strong>{{ gun }} gündür cevap yok.</strong> İşe alım sorumlusuna kısa bir takip mesajı atabilirsin.
+  Gönderdiğin ön yazı ve kısa açıklama aşağıda duruyor.
+</div>
+{% endif %}
+
+{# ------------------------------------------------------------ Başvuru kaydı #}
+{% if basvuruldu %}
+<section class="kart gonderilen" id="gonderilen">
+  <h2>Bu ilana ne gönderdin</h2>
+  <p class="yardim">Başvurduğun an kaydedildi. Aşağıdaki yazıları sonradan değiştirsen de burası değişmez.</p>
+  <dl class="bilgi-listesi">
+    <dt>Başvuru tarihi</dt><dd>{{ k.basvuru_tarihi|tarih }}{% if gun is not none %} <span class="soluk">({{ gun }} gün önce)</span>{% endif %}</dd>
+    <dt>Gönderilen CV</dt>
+    <dd>
+      {% if gonderilen_cv %}
+        Sürüm {{ gonderilen_cv.surum }}, {{ "Türkçe" if gonderilen_cv.dil == "tr" else "İngilizce" }}, {{ "fotoğraflı" if gonderilen_cv.fotografli else "fotoğrafsız" }}
+        <span class="baglantilar">
+          <a href="/basvuru/{{ k.id }}?cv={{ gonderilen_cv.id }}#cv">Göster</a>
+          <a href="/cv/{{ gonderilen_cv.id }}.pdf?indir=1">PDF indir</a>
+        </span>
+      {% else %}<span class="soluk">Kayıt bulunamadı</span>{% endif %}
+    </dd>
+    <dt>Gönderilen ön yazı</dt>
+    <dd>
+      {% if k.gonderilen_on_yazi %}
+        <div class="metin-kutusu" id="gonderilen-on-yazi">{{ k.gonderilen_on_yazi }}</div>
+        <span class="baglantilar">
+          <button class="dugme kucuk" type="button" data-kopyala="gonderilen-on-yazi">Kopyala</button>
+          <a href="/basvuru/{{ k.id }}/on-yazi.pdf?gonderilen=1">PDF indir</a>
+        </span>
+      {% else %}<span class="soluk">Ön yazı gönderilmedi</span>{% endif %}
+    </dd>
+    <dt>Gönderilen kısa açıklama</dt>
+    <dd>
+      {% if k.gonderilen_kisa_aciklama %}
+        <div class="metin-kutusu" id="gonderilen-kisa">{{ k.gonderilen_kisa_aciklama }}</div>
+        <button class="dugme kucuk" type="button" data-kopyala="gonderilen-kisa">Kopyala</button>
+      {% else %}<span class="soluk">Kısa açıklama yok</span>{% endif %}
+    </dd>
+  </dl>
+
+  <div class="sonraki">
+    <h3>Sonra ne oldu</h3>
+    <form method="post" action="/basvuru/{{ k.id }}/durum" class="durum-formu">
+      <label for="durum-not">Not ekle <span class="soluk">(isteğe bağlı, örneğin mülakat günü)</span></label>
+      <input id="durum-not" name="not" placeholder="Örneğin: 20 Aralık 14:00, online görüşme">
+      <div class="dugme-satiri">
+        {% for kod, yazi in SONRAKI_DURUMLAR %}
+          <button class="dugme {% if k.durum == kod %}secili{% endif %}" type="submit" name="durum" value="{{ kod }}">{{ yazi }}</button>
+        {% endfor %}
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="kart" id="mailler">
+  <h2>Gelen mailler</h2>
+  {% if postalar %}
+  <p class="yardim">Bu şirketten ve başvuru sisteminden gelen mailler. Olumsuz cevap ya da görüşme daveti gelince durum kendiliğinden değişir, istersen yukarıdan düzeltebilirsin.</p>
+  <ol class="mail-listesi">
+    {% for m in postalar %}
+    {% set t = POSTA_TURLERI[m.tur] %}
+    <li>
+      <div class="mail-ust">
+        <span class="durum {{ t[1] }}"><i></i>{{ t[0] }}</span>
+        <span class="soluk">{{ m.tarih|tarih_saat }}</span>
+      </div>
+      <div class="mail-konu">{{ m.konu }}</div>
+      <div class="soluk kucuk">{{ m.kimden }}</div>
+      {% if m.ozet %}<details><summary>Mailin başını göster</summary><div class="metin-kutusu">{{ m.ozet }}</div></details>{% endif %}
+      <form method="post" action="/posta/{{ m.id }}/gizle" class="mail-gizle">
+        <button class="dugme yazi-dugme" type="submit">Bu mail bu başvuruyla ilgili değil, gizle</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ol>
+  {% elif posta_bagli %}
+  <p class="soluk">Bu başvuruyla ilgili henüz mail gelmedi. Masa açıkken yarım saatte bir kontrol ediyor.</p>
+  {% else %}
+  <p class="soluk">Mail bağlı değil, bu yüzden şirketten gelen cevaplar burada görünmüyor. <a href="/posta">Maili nasıl bağlarım</a></p>
+  {% endif %}
+</section>
+{% elif k.durum == 'hazir' and cvler %}
+<section class="kart basvuru-kaydi" id="basvurdum">
+  <h2>Başvurunu yaptın mı</h2>
+  <p>Başvuruyu ilanın sayfasından kendin gönder. Gönderdikten sonra burayı doldur, hangi CV'yi ve hangi yazıyı gönderdiğin saklansın.</p>
+  <form method="post" action="/basvuru/{{ k.id }}/basvurdum" class="basvurdum-formu">
+    <fieldset class="alan secenekler">
+      <legend>Hangi CV'yi gönderdin</legend>
+      {% for c in cvler %}
+      <label>
+        <input type="radio" name="cv_id" value="{{ c.id }}" {% if loop.first %}checked{% endif %}>
+        Sürüm {{ c.surum }}, {{ "Türkçe" if c.dil == "tr" else "İngilizce" }}, {{ "fotoğraflı" if c.fotografli else "fotoğrafsız" }}
+        <span class="soluk">({{ c.olusturma|tarih_saat }})</span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    <div class="alan dar">
+      <label for="tarih">Başvuru tarihi</label>
+      <input id="tarih" name="tarih" type="date" value="{{ bugun }}" max="{{ bugun }}">
+    </div>
+    <div class="form-alt">
+      <button class="dugme birincil buyuk" type="submit">Başvurdum, kaydet</button>
+      <p class="yardim">Seçtiğin CV ile şu anki ön yazı ve kısa açıklama olduğu gibi kilitlenir.</p>
+    </div>
+  </form>
+  <form method="post" action="/basvuru/{{ k.id }}/durum" class="vazgec">
+    <button class="dugme yazi-dugme" type="submit" name="durum" value="vazgecildi">Bu ilana başvurmaktan vazgeçtim</button>
+  </form>
+</section>
+{% endif %}
+
+{% if a %}
+<nav class="bolum-menusu" aria-label="Bölümler">
+  <a href="#cv">CV</a>
+  <a href="#yazilar">Ön yazı ve form</a>
+  <a href="#uyum">Uyum değerlendirmesi</a>
+  <a href="#ilan">İlan metni</a>
+  <a href="#gecmis">Geçmiş ve notlar</a>
+</nav>
+{% endif %}
+
+{# ------------------------------------------------------------ CV #}
+{% if cvler %}
+<section class="kart" id="cv">
+  <div class="bolum-bas">
+    <h2>CV</h2>
+    {% if gosterilen %}
+    <div class="dugme-satiri">
+      <a class="dugme" href="/cv/{{ gosterilen.id }}.pdf" target="_blank" rel="noopener">Yeni sekmede aç</a>
+      <a class="dugme birincil" href="/cv/{{ gosterilen.id }}.pdf?indir=1">PDF indir</a>
+    </div>
+    {% endif %}
+  </div>
+  <div class="cv-alani">
+    <div class="cv-onizleme">
+      {% if gosterilen %}
+      <p class="soluk kucuk">Gösterilen: sürüm {{ gosterilen.surum }}{% if gonderilen_cv and gosterilen.id == gonderilen_cv.id %}, bu ilana gönderilen{% endif %}</p>
+      <iframe title="CV önizlemesi" src="/cv/{{ gosterilen.id }}.pdf#view=FitH&toolbar=0"></iframe>
+      {% endif %}
+    </div>
+    <div class="cv-yan">
+      <h3>Sürümler</h3>
+      <ul class="surumler">
+        {% for c in cvler %}
+        <li class="{% if gosterilen and c.id == gosterilen.id %}acik{% endif %}">
+          <div>
+            <strong>Sürüm {{ c.surum }}</strong>
+            {% if gonderilen_cv and c.id == gonderilen_cv.id %}<span class="gonderildi-yazi">Gönderilen</span>{% endif %}
+            <div class="soluk kucuk">{{ "Türkçe" if c.dil == "tr" else "İngilizce" }}, {{ "fotoğraflı" if c.fotografli else "fotoğrafsız" }}, {{ c.sayfa }} sayfa, {{ c.olusturma|tarih_saat }}</div>
+          </div>
+          <span class="baglantilar">
+            <a href="/basvuru/{{ k.id }}?cv={{ c.id }}#cv">Göster</a>
+            <a href="/cv/{{ c.id }}.pdf?indir=1">İndir</a>
+          </span>
+          {% if c.cikarilan %}
+          <details class="kucuk">
+            <summary>Tek sayfaya sığdırmak için çıkarılanlar ({{ c.cikarilan|length }})</summary>
+            <ul>{% for x in c.cikarilan %}<li>{{ x }}</li>{% endfor %}</ul>
+          </details>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+
+      {% if ats %}
+      {% set ats_yazi = {"tamam": "Tamam", "dikkat": "Dikkat", "sorun": "Sorun"} %}
+      <div class="ats-kutusu ats-{{ ats.genel_durum }}" id="ats">
+        <h3>ATS kontrolü <span class="soluk kucuk">(sürüm {{ gosterilen.surum }})</span></h3>
+        <p class="ats-ozet"><strong>{{ ats.ozet }}</strong></p>
+        <p class="yardim">İşe alım sistemleri CV'yi düz yazıya çevirip okur. Bu kontrol aynısını yapar.</p>
+        <ul class="ats-listesi">
+          {% for b in ats.bulgular %}
+          <li><span class="durum {{ {'tamam': 'yesil', 'dikkat': 'sari', 'sorun': 'kirmizi'}[b.durum] }}"><i></i>{{ ats_yazi[b.durum] }}</span>
+            <div><strong>{{ b.ad }}</strong><div class="soluk kucuk">{{ b.aciklama }}</div></div></li>
+          {% endfor %}
+        </ul>
+        {% if ats.bulunan or ats.eksik %}
+        <details class="kucuk">
+          <summary>Anahtar kelimeler: {{ ats.bulunan|length }} var, {{ ats.eksik|length }} yok</summary>
+          {% if ats.bulunan %}<p class="kucuk"><strong>CV'de geçenler</strong></p><p class="kelimeler">{% for x in ats.bulunan %}<span>{{ x }}</span>{% endfor %}</p>{% endif %}
+          {% if ats.eksik_profilde_var %}<p class="kucuk"><strong>Profilinde var ama bu CV'de geçmiyor.</strong> CV'yi düzenlerken ilgili maddeyi seçebilirsin.</p><p class="kelimeler">{% for x in ats.eksik_profilde_var %}<span>{{ x }}</span>{% endfor %}</p>{% endif %}
+          {% set yok = ats.eksik|reject("in", ats.eksik_profilde_var)|list %}
+          {% if yok %}<p class="kucuk"><strong>Profilinde de yok.</strong> Bunları CV'ye ekleme, görüşmede öğrenmeye açık olduğunu söyleyebilirsin.</p><p class="kelimeler soluk-kelimeler">{% for x in yok %}<span>{{ x }}</span>{% endfor %}</p>{% endif %}
+        </details>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% if profil and plan %}
+      <details class="duzenle">
+        <summary>CV'yi düzenle, yeni sürüm bas</summary>
+        <form method="post" action="/basvuru/{{ k.id }}/cv-bas" data-gonderince-kilitle>
+          <p class="yardim">Maddeleri işaretleyerek seç. Madde metinleri profilinden gelir, değiştirmek için Profilim sayfasını kullan.</p>
+          <div class="alan">
+            <label for="unvan">CV başlığı</label>
+            <input id="unvan" name="unvan" value="{{ plan.unvan }}" maxlength="80">
+          </div>
+          <div class="alan">
+            <label for="ozet">Özet</label>
+            <textarea id="ozet" name="ozet" rows="5">{{ plan.ozet }}</textarea>
+          </div>
+          {% for dn in profil.deneyim %}
+          <fieldset class="alan madde-secimi">
+            <legend>{{ dn.unvan.al(dil) }}, {{ dn.sirket.al(dil) }}</legend>
+            {% for m in dn.maddeler %}
+            <label><input type="checkbox" name="madde" value="{{ m.id }}" {% if m.id in secili %}checked{% endif %}> {{ m.al(dil) }}</label>
+            {% endfor %}
+          </fieldset>
+          {% endfor %}
+          <fieldset class="alan secenekler">
+            <legend>Diğer</legend>
+            <label><input type="checkbox" name="fotograf" value="evet" {% if gosterilen and gosterilen.fotografli %}checked{% endif %}> Fotoğraflı olsun</label>
+            <label><input type="checkbox" name="gonulluluk" value="evet" {% if plan.gonulluluk_goster %}checked{% endif %}> Gönüllülük bölümü görünsün</label>
+          </fieldset>
+          <button class="dugme birincil" type="submit" data-bekleme-yazisi="Basılıyor">Yeni sürüm bas</button>
+        </form>
+      </details>
+      {% elif profil_hatasi %}
+      <p class="uyari-kutu kirmizi">Profil okunamadığı için CV düzenlenemiyor. <a href="/profil">Profilim</a> sayfasına bak.</p>
+      {% endif %}
+
+      {% if not basvuruldu and k.durum != 'hazirlaniyor' and not (cv_dili_ayari == 'en' and k.cv_dili == 'en') %}
+      <form method="post" action="/basvuru/{{ k.id }}/yeniden-hazirla" class="dil-degistir" data-gonderince-kilitle>
+        <input type="hidden" name="cv_dili" value="{{ 'en' if k.cv_dili == 'tr' else 'tr' }}">
+        <button class="dugme" type="submit">{{ "İngilizce" if k.cv_dili == "tr" else "Türkçe" }} olarak baştan hazırla</button>
+        <p class="yardim">Claude ilanı yeniden inceler, CV ve yazıları diğer dilde yazar.</p>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ------------------------------------------------------------ Yazılar #}
+{% if a %}
+<section class="kart" id="yazilar">
+  <h2>Ön yazı ve form cevapları</h2>
+  {% if basvuruldu %}<p class="yardim">Burada yaptığın değişiklik, yukarıdaki gönderilen hali değiştirmez.</p>{% endif %}
+  <form method="post" action="/basvuru/{{ k.id }}/yazilar">
+    <div class="alan">
+      <div class="etiket-satiri">
+        <label for="on_yazi">Ön yazı <span class="soluk" data-kelime-say="on_yazi"></span></label>
+        <span class="baglantilar">
+          <button class="dugme kucuk" type="button" data-kopyala="on_yazi">Kopyala</button>
+          <a class="dugme kucuk" href="/basvuru/{{ k.id }}/on-yazi.pdf">PDF indir</a>
+        </span>
+      </div>
+      <textarea id="on_yazi" name="on_yazi" rows="14">{{ k.on_yazi }}</textarea>
+    </div>
+    <div class="alan">
+      <div class="etiket-satiri">
+        <label for="kisa_aciklama">Kısa açıklama <span class="soluk">(formdaki "neden bu pozisyon" kutusu ya da işe alımcıya mesaj)</span></label>
+        <button class="dugme kucuk" type="button" data-kopyala="kisa_aciklama">Kopyala</button>
+      </div>
+      <textarea id="kisa_aciklama" name="kisa_aciklama" rows="4">{{ k.kisa_aciklama }}</textarea>
+    </div>
+    <button class="dugme birincil" type="submit">Yazıları kaydet</button>
+  </form>
+
+  {% if k.form %}
+  <h3>Başvuru formunda sorulabilecekler</h3>
+  <div class="form-cevaplari">
+    {% for f in k.form %}
+    <div class="soru">
+      <div class="etiket-satiri">
+        <strong>{{ f.soru }}</strong>
+        <button class="dugme kucuk" type="button" data-kopyala="cevap-{{ loop.index }}">Kopyala</button>
+      </div>
+      <div class="metin-kutusu" id="cevap-{{ loop.index }}">{{ f.cevap }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+
+{# ------------------------------------------------------------ Uyum #}
+<section class="kart" id="uyum">
+  <h2>Uyum değerlendirmesi</h2>
+  <div class="karar-kutusu karar-{{ k.karar }}">
+    <div><span class="buyuk-sayi">{{ k.puan|puan }}</span> / 5</div>
+    <div><strong>Öneri: {{ KARAR_YAZILARI.get(k.karar, "") }}</strong><p>{{ a.karar_gerekcesi }}</p></div>
+  </div>
+
+  {% if k.uyarilar %}
+  <div class="uyari-kutu sari">
+    <strong>Göndermeden önce bunlara bak</strong>
+    <ul>{% for u in k.uyarilar %}<li>{{ u }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  {% set il = a.ilan %}
+  <dl class="bilgi-listesi iki-sutunlu">
+    <dt>İş özeti</dt><dd>{{ il.kisa_ozet }}</dd>
+    <dt>Çalışma şekli</dt><dd>{{ {"ofiste": "Ofisten", "hibrit": "Hibrit", "uzaktan": "Uzaktan", "belirtilmemis": "İlanda yazmıyor"}[il.calisma_sekli] }}</dd>
+    <dt>Deneyim beklentisi</dt><dd>{{ il.deneyim_beklentisi or "İlanda yazmıyor" }}</dd>
+    <dt>Maaş</dt><dd>{% if il.maas %}{{ il.maas }}{% if il.maas_turu != "belirtilmemis" %} ({{ "brüt" if il.maas_turu == "brut" else "net" }}){% endif %}{% else %}İlanda yazmıyor{% endif %}</dd>
+    {% if il.yan_haklar %}<dt>Yan haklar</dt><dd>{{ il.yan_haklar|join(", ") }}</dd>{% endif %}
+    {% if il.ozel_sartlar %}<dt>Özel şartlar</dt><dd>{{ il.ozel_sartlar|join(", ") }}</dd>{% endif %}
+  </dl>
+
+  <h3>İlandaki şartlar ve senin karşılığın</h3>
+  <table class="gereksinim-tablosu">
+    <thead><tr><th>İlan ne istiyor</th><th>Önemi</th><th>Sende var mı</th><th>Dayanak</th></tr></thead>
+    <tbody>
+    {% for g in a.gereksinimler %}
+      <tr>
+        <td>{{ g.madde }}</td>
+        <td>{{ ONEM_YAZILARI[g.onem] }}</td>
+        <td><span class="uyum uyum-{{ g.uyum }}"><i></i>{{ UYUM_YAZILARI[g.uyum] }}</span></td>
+        <td class="soluk">{{ g.kanit or "Profilde dayanağı yok" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="iki-sutun">
+    {% if a.guclu_yanlar %}
+    <div><h3>Güçlü yanların</h3><ul>{% for x in a.guclu_yanlar %}<li>{{ x }}</li>{% endfor %}</ul></div>
+    {% endif %}
+    {% if a.eksikler %}
+    <div><h3>Eksikler ve nasıl kapatılır</h3>
+      <ul>{% for x in a.eksikler %}<li><strong>{{ x.eksik }}.</strong> {{ x.nasil_kapatilir }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+    {% if a.sorulacaklar %}
+    <div><h3>Görüşmede sorulacaklar</h3><ul>{% for x in a.sorulacaklar %}<li>{{ x }}</li>{% endfor %}</ul></div>
+    {% endif %}
+    {% if a.dikkat_edilecekler %}
+    <div><h3>Dikkat</h3><ul>{% for x in a.dikkat_edilecekler %}<li>{{ x }}</li>{% endfor %}</ul></div>
+    {% endif %}
+  </div>
+
+  {% if a.anahtar_kelimeler %}
+  <h3>İlandaki anahtar kelimeler</h3>
+  <p class="kelimeler">{% for x in a.anahtar_kelimeler %}<span>{{ x }}</span>{% endfor %}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{# ------------------------------------------------------------ İlan #}
+<section class="kart" id="ilan">
+  <div class="bolum-bas">
+    <h2>İlan metni</h2>
+    <button class="dugme kucuk" type="button" data-kopyala="ilan-metni">Kopyala</button>
+  </div>
+  <p class="yardim">Eklediğin gün nasılsa öyle saklanır. İlan yayından kalksa da burada durur.</p>
+  <div class="metin-kutusu ilan-metni" id="ilan-metni">{{ k.ilan_metni }}</div>
+
+  <details class="duzenle">
+    <summary>Şirket, pozisyon ve bağlantıyı düzelt</summary>
+    <form method="post" action="/basvuru/{{ k.id }}/bilgiler" class="iki-sutun">
+      <div class="alan"><label for="b-sirket">Şirket</label><input id="b-sirket" name="sirket" value="{{ k.sirket }}"></div>
+      <div class="alan"><label for="b-pozisyon">Pozisyon</label><input id="b-pozisyon" name="pozisyon" value="{{ k.pozisyon }}"></div>
+      <div class="alan"><label for="b-kaynak">Nerede buldun</label><input id="b-kaynak" name="kaynak" value="{{ k.kaynak }}"></div>
+      <div class="alan"><label for="b-url">İlanın bağlantısı</label><input id="b-url" name="ilan_url" type="url" value="{{ k.ilan_url }}"></div>
+      <div><button class="dugme birincil" type="submit">Kaydet</button></div>
+    </form>
+  </details>
+</section>
+
+{# ------------------------------------------------------------ Geçmiş #}
+<section class="kart" id="gecmis">
+  <h2>Geçmiş ve notlar</h2>
+  <form method="post" action="/basvuru/{{ k.id }}/not" class="not-formu">
+    <label class="gizli" for="yeni-not">Not</label>
+    <input id="yeni-not" name="not" placeholder="Not yaz, örneğin: İK'dan Ayşe Hanım aradı" required>
+    <button class="dugme" type="submit">Not ekle</button>
+  </form>
+  <ol class="zaman-cizelgesi">
+    {% for o in olaylar %}
+    <li class="olay-{{ o.tur }}">
+      <span class="zaman">{{ o.tarih|tarih_saat }}</span>
+      <span>{{ o.aciklama }}</span>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+
+<section class="tehlikeli">
+  <form method="post" action="/basvuru/{{ k.id }}/sil" data-onay="Bu ilan, CV sürümleri ve notları kalıcı olarak silinecek. Emin misin?">
+    <button class="dugme tehlike" type="submit">Bu ilanı sil</button>
+  </form>
+</section>
+{% endblock %}
