@@ -1,0 +1,84 @@
+{% extends "taban.html" %}
+{% set aktif = 'posta' %}
+{% block baslik %}Mail, Başvuru Masası{% endblock %}
+{% block icerik %}
+<div class="sayfa-bas">
+  <div>
+    <h1>Mail</h1>
+    <p class="soluk">Başvurduğun şirketlerden gelen cevapları Masa kendisi bulur ve ilgili başvurunun altına koyar.</p>
+  </div>
+</div>
+
+{% if posta_bagli %}
+<section class="kart">
+  <h2>Mail bağlı</h2>
+  <dl class="bilgi-listesi">
+    <dt>Bakılan adres</dt><dd>{{ adres }}</dd>
+    <dt>Son kontrol</dt><dd>{% if posta_son %}{{ posta_son|tarih_saat }}{% else %}Henüz kontrol edilmedi{% endif %}</dd>
+    <dt>Ne sıklıkla</dt><dd>Masa açıkken yarım saatte bir kendisi bakar.</dd>
+  </dl>
+  <form method="post" action="/posta/kontrol"><input type="hidden" name="geri" value="/posta">
+    <button class="dugme birincil" type="submit">Maili şimdi kontrol et</button></form>
+</section>
+{% elif posta_yontem == 'gmail' %}
+<section class="kart">
+  <h2>Mail, Gmail bağlantısıyla kontrol ediliyor</h2>
+  <dl class="bilgi-listesi">
+    <dt>Nasıl</dt><dd>Claude, Google'ın Gmail bağlantısıyla yalnız başvuru maillerini arar ve buraya ekler. Şifre gerekmez.</dd>
+    <dt>Son kontrol</dt><dd>{{ posta_son|tarih_saat }}</dd>
+    <dt>Yeniden baktırmak</dt><dd>Claude'a "mailleri kontrol et" yaz.</dd>
+  </dl>
+  <details>
+    <summary>Claude açık değilken de Masa kendi kendine baksın istersen</summary>
+    <p>Bağlamak için Google'dan bir "uygulama şifresi" alıp bir dosyaya yazman yeterli. Bu şifre yalnız mail okumaya yarar, Google hesabının asıl şifresi değildir. İstediğin zaman Google'dan silebilirsin.</p>
+    <ol class="posta-adimlari">
+      <li><strong>İki adımlı doğrulamanın açık olduğuna bak.</strong> Başvurularda kullandığın Gmail hesabıyla
+        <a href="https://myaccount.google.com/security" target="_blank" rel="noopener">Google güvenlik sayfasını</a> aç. "2 Adımlı Doğrulama" açık değilse önce onu aç.</li>
+      <li><strong>Uygulama şifresi oluştur.</strong>
+        <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">Uygulama şifreleri sayfasını</a> aç, ad kutusuna <code>Basvuru Masasi</code> yaz ve Oluştur'a bas. Google sana 16 harflik bir şifre gösterir, kopyala.</li>
+      <li><strong>Şifreyi .env dosyasına yaz.</strong> Bu dosyayı Not Defteri ile aç (yoksa aynı klasördeki <code>.env.example</code> dosyasının bir kopyasını oluşturup adını <code>.env</code> yap):
+        <div class="metin-kutusu kucuk">{{ env_yolu }}</div>
+        En alta şu iki satırı ekle ve kaydet:
+        <div class="metin-kutusu">MAIL_ADRES=basvurularda-kullandigin-adres@gmail.com
+MAIL_UYGULAMA_SIFRESI=google-in-verdigi-16-harf</div></li>
+      <li><strong>Masa'yı kapatıp yeniden aç.</strong> Siyah pencerede Ctrl+C'ye bas, sonra <code>baslat.bat</code> ile yeniden başlat.</li>
+      <li><strong>Bu sayfaya dön</strong> ve "Maili şimdi kontrol et" düğmesine bas.</li>
+    </ol>
+  </details>
+</section>
+{% else %}
+<section class="kart">
+  <h2>Mail bağlı değil</h2>
+  <p>En kolayı: Claude'a "Gmail'i bağlayalım" yaz. Google'ın Gmail bağlantısına tek tıkla izin verirsin, şifre gerekmez.</p>
+  <details>
+    <summary>Ya da Masa kendi kendine baksın: uygulama şifresiyle bağla</summary>
+    <p>Bağlamak için Google'dan bir "uygulama şifresi" alıp bir dosyaya yazman yeterli. Bu şifre yalnız mail okumaya yarar, Google hesabının asıl şifresi değildir. İstediğin zaman Google'dan silebilirsin.</p>
+    <ol class="posta-adimlari">
+      <li><strong>İki adımlı doğrulamanın açık olduğuna bak.</strong> Başvurularda kullandığın Gmail hesabıyla
+        <a href="https://myaccount.google.com/security" target="_blank" rel="noopener">Google güvenlik sayfasını</a> aç. "2 Adımlı Doğrulama" açık değilse önce onu aç.</li>
+      <li><strong>Uygulama şifresi oluştur.</strong>
+        <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">Uygulama şifreleri sayfasını</a> aç, ad kutusuna <code>Basvuru Masasi</code> yaz ve Oluştur'a bas. Google sana 16 harflik bir şifre gösterir, kopyala.</li>
+      <li><strong>Şifreyi .env dosyasına yaz.</strong> Bu dosyayı Not Defteri ile aç (yoksa aynı klasördeki <code>.env.example</code> dosyasının bir kopyasını oluşturup adını <code>.env</code> yap):
+        <div class="metin-kutusu kucuk">{{ env_yolu }}</div>
+        En alta şu iki satırı ekle ve kaydet:
+        <div class="metin-kutusu">MAIL_ADRES=basvurularda-kullandigin-adres@gmail.com
+MAIL_UYGULAMA_SIFRESI=google-in-verdigi-16-harf</div></li>
+      <li><strong>Masa'yı kapatıp yeniden aç.</strong> Siyah pencerede Ctrl+C'ye bas, sonra <code>baslat.bat</code> ile yeniden başlat.</li>
+      <li><strong>Bu sayfaya dön</strong> ve "Maili şimdi kontrol et" düğmesine bas.</li>
+    </ol>
+  </details>
+</section>
+{% endif %}
+
+<section class="kart">
+  <h2>Masa mailine ne yapar, ne yapmaz</h2>
+  <ul>
+    <li>Yalnız okur. Hiçbir maili silmez, taşımaz, okundu yapmaz, mail göndermez, taslak yazmaz.</li>
+    <li>Yalnız başvurduğun bir şirketin adı geçen ve iş başvurusuyla ilgili olan mailleri alır. LinkedIn iş ilanı uyarıları, bültenler ve banka reklamları alınmaz.</li>
+    <li>Diğer maillerinin yalnız gönderenine ve konusuna bakar, hiçbirini saklamaz.</li>
+    <li>Bulduğu mailin konusunu, göndereni, tarihini ve ilk 500 harfini bu bilgisayarda saklar. Başka yere göndermez.</li>
+    <li>Maile türünü kelimeyle yazar: Başvuru alındı, Başvurun görüldü, Görüşme daveti, Olumsuz ya da Diğer dönüş.</li>
+    <li>Olumsuz cevap gelince başvurunun durumunu "Olumsuz döndüler", görüşme daveti gelince "Mülakat aşamasında" yapar. Yanlış eşleşen maili başvurunun sayfasından gizleyebilirsin.</li>
+  </ul>
+</section>
+{% endblock %}
