@@ -1,0 +1,9 @@
+# Kişisel veriler bu makineden çıkmaz (KVKK). Profilin, başvuruların ve CV'lerin burada durur.
+veri/
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
