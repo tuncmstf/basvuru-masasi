@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Başvuru Masası Yardımcısı",
+  "version": "0.1.0",
+  "description": "Açık başvuru formunu Başvuru Masası'ndaki CV, ön yazı ve bilgilerinle doldurur. Gönder düğmesine sen basarsın.",
+  "action": {
+    "default_popup": "panel.html",
+    "default_title": "Başvuru Masası Yardımcısı",
+    "default_icon": { "16": "simgeler/simge16.png", "32": "simgeler/simge32.png", "48": "simgeler/simge48.png" }
+  },
+  "icons": { "16": "simgeler/simge16.png", "32": "simgeler/simge32.png", "48": "simgeler/simge48.png", "128": "simgeler/simge128.png" },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["http://127.0.0.1:8765/*"]
+}

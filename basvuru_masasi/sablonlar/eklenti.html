@@ -1,0 +1,60 @@
+{% extends "taban.html" %}
+{% set aktif = 'eklenti' %}
+{% block baslik %}Chrome eklentisi, Başvuru Masası{% endblock %}
+{% block icerik %}
+<div class="sayfa-bas">
+  <div>
+    <h1>Chrome eklentisi</h1>
+    <p class="soluk">Başvuru formunu kendi Chrome'unda, senin hesabınla doldurur. Gönder düğmesine yine sen basarsın.</p>
+  </div>
+</div>
+
+<section class="kart">
+  <h2>Ne yapar</h2>
+  <ul>
+    <li>Açık olan başvuru formunda adını, e-postanı, telefonunu, LinkedIn adresini, ön yazını ve form cevaplarını yazar.</li>
+    <li>Bu ilan için hazırlanan CV'yi dosya kutusuna kendisi ekler.</li>
+    <li>Doldurduğu kutuları <span class="renk-ornegi" style="background:#2e7d4f"></span>yeşil, senin bakman gerekenleri
+      <span class="renk-ornegi" style="background:#b7791f"></span>sarı çerçeveyle gösterir. Maaş kutusuna profildeki beklentini yazar. Onay kutuları ve seçmeli sorular hep sana kalır.</li>
+    <li>Gönder ya da İleri düğmesine asla basmaz.</li>
+    <li>Gönderdikten sonra eklentideki "Başvurdum, kaydet" düğmesiyle başvuruyu buraya işlersin.</li>
+  </ul>
+</section>
+
+<section class="kart">
+  <h2>Kurulum (bir kez)</h2>
+  <ol class="kurulum-adimlari">
+    <li>Chrome'da adres çubuğuna <code>chrome://extensions</code> yaz ve Enter'a bas.</li>
+    <li>Sağ üstteki <strong>Geliştirici modu</strong> anahtarını aç.</li>
+    <li><strong>Paketlenmemiş öğe yükle</strong> düğmesine bas ve şu klasörü seç:<br>
+      <span class="klasor-yolu" id="klasor">{{ klasor }}</span>
+      <button class="dugme kucuk" type="button" data-kopyala="klasor">Kopyala</button></li>
+    <li>Adres çubuğunun sağındaki yapboz simgesine bas, <strong>Başvuru Masası Yardımcısı</strong>'nın yanındaki iğneye basıp sabitle.</li>
+    <li>Eklentinin simgesine bas ve aşağıdaki anahtarı yapıştır.</li>
+  </ol>
+</section>
+
+<section class="kart">
+  <h2>Eklenti anahtarı</h2>
+  <p class="yardim">Eklenti bu programa yalnız bu anahtarla bağlanır. Bilgisayardaki başka bir sayfa ya da program anahtar olmadan bilgilerini okuyamaz.</p>
+  <div class="anahtar-satiri">
+    <span class="anahtar" id="anahtar">{{ anahtar }}</span>
+    <button class="dugme" type="button" data-kopyala="anahtar">Anahtarı kopyala</button>
+  </div>
+  <form method="post" action="/eklenti/yenile" data-onay="Yeni anahtar oluşunca eklentiye yeniden yapıştırman gerekir. Devam edilsin mi?">
+    <button class="dugme yazi-dugme" type="submit">Anahtarı yenile</button>
+  </form>
+</section>
+
+<section class="kart">
+  <h2>Nasıl kullanılır</h2>
+  <ol class="kurulum-adimlari">
+    <li>Önce ilanı burada hazırla. CV ve ön yazı hazır olsun.</li>
+    <li>Chrome'da ilanın başvuru formunu aç (LinkedIn, Kariyer.net, şirketin sitesi).</li>
+    <li>Eklentinin simgesine bas. Hangi ilan için olduğunu kendisi bulur, bulamazsa listeden seç.</li>
+    <li><strong>Formu doldur</strong> düğmesine bas. Sarı çerçeveli kutuları sen doldur, her şeyi kontrol et.</li>
+    <li>Gönder düğmesine sen bas. Sonra eklentide <strong>Başvurdum, kaydet</strong> de.</li>
+  </ol>
+  <p class="yardim">Birkaç sayfalık formlarda (LinkedIn Kolay Başvuru gibi) her sayfada yeniden "Formu doldur" de.</p>
+</section>
+{% endblock %}

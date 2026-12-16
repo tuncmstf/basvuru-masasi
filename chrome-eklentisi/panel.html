@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Başvuru Masası Yardımcısı</title>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<header>
+  <img src="simgeler/simge32.png" alt="" width="20" height="20">
+  <strong>Başvuru Masası</strong>
+  <a id="masayi-ac" href="#" class="sag">Masayı aç</a>
+</header>
+
+<main>
+  <p id="yukleniyor" class="soluk">Bakılıyor...</p>
+
+  <!-- Program kapalı -->
+  <section id="kapali" hidden>
+    <h1>Başvuru Masası kapalı</h1>
+    <p>Masaüstündeki <strong>baslat.bat</strong> dosyasına çift tıkla. Pencere açılınca buraya dön.</p>
+    <button type="button" class="birincil" id="yeniden-dene">Yeniden dene</button>
+  </section>
+
+  <!-- Anahtar -->
+  <section id="anahtar-bolumu" hidden>
+    <h1 id="anahtar-baslik">Eklentiyi bağla</h1>
+    <p id="anahtar-aciklama">Başvuru Masası'nda <strong>Chrome eklentisi</strong> sayfasındaki anahtarı kopyala ve buraya yapıştır.</p>
+    <input id="anahtar" type="text" autocomplete="off" spellcheck="false" placeholder="Anahtarı buraya yapıştır">
+    <div class="satir">
+      <button type="button" class="birincil" id="anahtar-kaydet">Kaydet</button>
+      <a href="#" id="anahtar-sayfasi">Anahtarı nerede bulurum</a>
+    </div>
+    <p id="anahtar-hata" class="hata" hidden></p>
+  </section>
+
+  <!-- Ana ekran -->
+  <section id="ana" hidden>
+    <label for="ilan" class="etiket">Bu sayfa hangi ilan için</label>
+    <select id="ilan"></select>
+    <p id="eslesme" class="kucuk"></p>
+    <p id="cv-bilgisi" class="kucuk soluk"></p>
+    <p id="zaten" class="bilgi" hidden></p>
+
+    <div class="dugmeler">
+      <button type="button" class="birincil genis" id="doldur">Formu doldur</button>
+      <button type="button" class="yazi" id="tara">Önce neyi dolduracağını göster</button>
+    </div>
+    <p class="kucuk soluk">Gönder düğmesine hiçbir zaman basmaz. Son kontrol ve gönderme senin.</p>
+
+    <div id="sonuc" hidden>
+      <h2 id="sonuc-baslik"></h2>
+      <p id="sonuc-ozet"></p>
+      <ul id="alanlar"></ul>
+      <div id="cerceve" hidden>
+        <p>Form bu sayfanın içinde başka bir siteden açılıyor. Formu kendi sekmesinde aç, sonra yeniden <strong>Formu doldur</strong> de.</p>
+        <button type="button" id="cerceve-ac">Formu ayrı sekmede aç</button>
+      </div>
+    </div>
+
+    <details id="yazilar">
+      <summary>Kopyalanacak yazılar ve CV</summary>
+      <div class="satir sarmal">
+        <button type="button" id="kopyala-on-yazi">Ön yazıyı kopyala</button>
+        <button type="button" id="kopyala-kisa">Kısa açıklamayı kopyala</button>
+        <button type="button" id="cv-ac">CV'yi aç</button>
+      </div>
+      <p class="kucuk soluk">Form bir kutuyu tanımazsa buradan kopyalayıp kendin yapıştır.</p>
+    </details>
+
+    <div id="kaydet-bolumu">
+      <h2>Gönderdin mi</h2>
+      <p class="kucuk">Gönder düğmesine bastıktan sonra buna bas. Hangi CV'yi ve yazıyı gönderdiğin Başvuru Masası'nda saklanır.</p>
+      <button type="button" class="genis" id="basvurdum">Başvurdum, kaydet</button>
+    </div>
+    <p id="mesaj" class="bilgi" hidden></p>
+  </section>
+
+  <section id="hata-bolumu" hidden>
+    <p id="hata" class="hata"></p>
+  </section>
+</main>
+
+<footer>
+  <a href="#" id="anahtari-degistir">Anahtarı değiştir</a>
+</footer>
+<script src="panel.js"></script>
+</body>
+</html>
